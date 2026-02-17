@@ -125,6 +125,47 @@ const normalizeChoice = (value: string | undefined, options: string[]): string =
   return options.includes(value) ? value : options[0];
 };
 
+const splitRequirements = (value: string): string[] =>
+  value
+    .split(/\n|,/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+const scaleMap: Record<string, DesignRequest['scale']> = {
+  small: 'SMALL',
+  medium: 'MEDIUM',
+  large: 'LARGE',
+  massive: 'HYPERSCALE',
+};
+
+const buildPayloadFromForm = (formData: DesignRequestForm): DesignRequest => ({
+  productName: formData.productName.trim(),
+  functionalRequirements: splitRequirements(formData.functionalRequirements),
+  expectedDAU: formData.expectedDAU,
+  region: formData.region,
+  scale: scaleMap[formData.scale] ?? 'MEDIUM',
+  targetPlatform: formData.targetPlatform,
+  designDomain: formData.designDomain,
+  techStackChoice: formData.techStackChoice,
+  databaseChoice: formData.databaseChoice,
+  serverType: formData.serverType,
+  containerStrategy: formData.containerStrategy,
+});
+
+const requestFingerprint = (request: DesignRequest): string => JSON.stringify({
+  productName: request.productName,
+  functionalRequirements: request.functionalRequirements,
+  expectedDAU: request.expectedDAU,
+  region: request.region,
+  scale: request.scale,
+  targetPlatform: request.targetPlatform,
+  designDomain: request.designDomain,
+  techStackChoice: request.techStackChoice,
+  databaseChoice: request.databaseChoice,
+  serverType: request.serverType,
+  containerStrategy: request.containerStrategy,
+});
+
 export function CreateDesign() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -134,7 +175,6 @@ export function CreateDesign() {
   const [formData, setFormData] = useState<DesignRequestForm>({
     productName: '',
     functionalRequirements: '',
-    nonFunctionalRequirements: '',
     expectedDAU: 0,
     region: 'US',
     scale: 'medium',
@@ -154,6 +194,7 @@ export function CreateDesign() {
   const [existingDesigns, setExistingDesigns] = useState<DesignSummary[]>([]);
   const [selectedDesignId, setSelectedDesignId] = useState<string>('');
   const [editingDesignId, setEditingDesignId] = useState<string | null>(null);
+  const [loadedRequestFingerprint, setLoadedRequestFingerprint] = useState<string | null>(null);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -204,7 +245,6 @@ export function CreateDesign() {
     return {
       productName: request.productName || '',
       functionalRequirements: (request.functionalRequirements || []).join('\n'),
-      nonFunctionalRequirements: (request.nonFunctionalRequirements || []).join('\n'),
       expectedDAU: request.expectedDAU || 0,
       region: request.region || 'US',
       scale: scaleReverseMap[request.scale] || 'medium',
@@ -241,7 +281,9 @@ export function CreateDesign() {
     setError(null);
     try {
       const request = await api.getDesignRequest(designId);
-      setFormData(toFormData(request));
+      const mappedForm = toFormData(request);
+      setFormData(mappedForm);
+      setLoadedRequestFingerprint(requestFingerprint(buildPayloadFromForm(mappedForm)));
       setEditingDesignId(designId);
       setSelectedDesignId(designId);
       if (syncQuery) {
@@ -257,6 +299,7 @@ export function CreateDesign() {
 
   const clearEditMode = () => {
     setEditingDesignId(null);
+    setLoadedRequestFingerprint(null);
     setSearchParams({});
   };
 
@@ -302,39 +345,17 @@ export function CreateDesign() {
     setIsSubmitting(true);
     
     try {
-      const normalizedFunctional = formData.functionalRequirements
-        .split(/\n|,/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-      const normalizedNonFunctional = formData.nonFunctionalRequirements
-        .split(/\n|,/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      const scaleMap: Record<string, DesignRequest['scale']> = {
-        small: 'SMALL',
-        medium: 'MEDIUM',
-        large: 'LARGE',
-        massive: 'HYPERSCALE',
-      };
-
-      const payload: DesignRequest = {
-        productName: formData.productName.trim(),
-        functionalRequirements: normalizedFunctional,
-        nonFunctionalRequirements: normalizedNonFunctional.length ? normalizedNonFunctional : undefined,
-        expectedDAU: formData.expectedDAU,
-        region: formData.region,
-        scale: scaleMap[formData.scale] ?? 'MEDIUM',
-        targetPlatform: formData.targetPlatform,
-        designDomain: formData.designDomain,
-        techStackChoice: formData.techStackChoice,
-        databaseChoice: formData.databaseChoice,
-        serverType: formData.serverType,
-        containerStrategy: formData.containerStrategy,
-      };
+      const payload: DesignRequest = buildPayloadFromForm(formData);
 
       if (payload.functionalRequirements.length === 0) {
         throw new Error('Please provide at least one functional requirement.');
+      }
+
+      if (editingDesignId && loadedRequestFingerprint === requestFingerprint(payload)) {
+        setDesignId(editingDesignId);
+        setProductName(formData.productName);
+        navigate(`/workspace/${editingDesignId}`);
+        return;
       }
 
       const response = editingDesignId
@@ -600,22 +621,6 @@ export function CreateDesign() {
                   onChange={handleChange}
                   rows={4}
                   placeholder="Describe what your system should do (e.g., user authentication, photo upload, real-time chat)"
-                  className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              </div>
-              
-              {/* Non-Functional Requirements */}
-              <div>
-                <label htmlFor="nonFunctionalRequirements" className="block text-sm font-medium text-slate-300 mb-2">
-                  Non-Functional Requirements (Optional)
-                </label>
-                <textarea
-                  id="nonFunctionalRequirements"
-                  name="nonFunctionalRequirements"
-                  value={formData.nonFunctionalRequirements}
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder="Describe quality attributes (e.g., 99.9% availability, low latency, high consistency)"
                   className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                 />
               </div>

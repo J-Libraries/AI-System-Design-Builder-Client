@@ -5,7 +5,6 @@ export type DesignDomain = 'MOBILE' | 'BACKEND' | 'FRONTEND' | 'SERVER_ARCHITECT
 export interface DesignRequestForm {
   productName: string;
   functionalRequirements: string;
-  nonFunctionalRequirements: string;
   expectedDAU: number;
   region: string;
   scale: string;
