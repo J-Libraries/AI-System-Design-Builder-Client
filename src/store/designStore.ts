@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DesignState, NodeData, DiagramMetadata, Stage } from '../types';
+import { DesignState, NodeData, DiagramMetadata, DocumentTab, Stage, SystemDesignDocument } from '../types';
 
 interface DesignStore extends DesignState {
   setDesignId: (id: string) => void;
@@ -8,6 +8,8 @@ interface DesignStore extends DesignState {
   setCurrentStage: (stage: string) => void;
   updateStage: (stageName: string, status: string, payload?: any) => void;
   setDiagramMetadata: (metadata: DiagramMetadata) => void;
+  setDocument: (document: SystemDesignDocument | null) => void;
+  setActiveTab: (tab: DocumentTab) => void;
   setSelectedNode: (node: NodeData | null) => void;
   setIsAnimating: (isAnimating: boolean) => void;
   reset: () => void;
@@ -19,6 +21,7 @@ const initialState: DesignState = {
   progress: 0,
   currentStage: '',
   stages: [
+    { name: 'SOW', status: 'PENDING' },
     { name: 'HLD', status: 'PENDING' },
     { name: 'COMPONENT_BREAKDOWN', status: 'PENDING' },
     { name: 'LLD', status: 'PENDING' },
@@ -26,8 +29,12 @@ const initialState: DesignState = {
     { name: 'SCALING_STRATEGY', status: 'PENDING' },
     { name: 'FAILURE_HANDLING', status: 'PENDING' },
     { name: 'DIAGRAM_METADATA', status: 'PENDING' },
+    { name: 'TASK_BREAKDOWN', status: 'PENDING' },
+    { name: 'WIREFRAME', status: 'PENDING' },
   ],
   diagramMetadata: null,
+  document: null,
+  activeTab: 'sow',
   selectedNode: null,
   isAnimating: false,
 };
@@ -78,6 +85,10 @@ export const useDesignStore = create<DesignStore>((set) => ({
     }),
   
   setDiagramMetadata: (metadata) => set({ diagramMetadata: metadata }),
+
+  setDocument: (document) => set({ document }),
+
+  setActiveTab: (tab) => set({ activeTab: tab }),
   
   setSelectedNode: (node) => set({ selectedNode: node }),
   

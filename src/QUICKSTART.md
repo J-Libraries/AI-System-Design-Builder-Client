@@ -205,8 +205,8 @@ For issues or questions:
 
 Required in `.env`:
 ```env
-VITE_API_BASE_URL=http://10.10.1.56:8080
-VITE_WS_BASE_URL=http://10.10.1.56:8080
+VITE_API_BASE_URL=http://10.10.1.75:8080
+VITE_WS_BASE_URL=http://10.10.1.75:8080
 ```
 
 ## Build for Production

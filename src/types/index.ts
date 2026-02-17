@@ -1,4 +1,6 @@
 export type DesignScale = 'SMALL' | 'MEDIUM' | 'LARGE' | 'HYPERSCALE';
+export type TargetPlatform = 'WEB' | 'MOBILE' | 'BOTH';
+export type DesignDomain = 'MOBILE' | 'BACKEND' | 'FRONTEND' | 'SERVER_ARCHITECTURE' | 'DEVOPS';
 
 export interface DesignRequestForm {
   productName: string;
@@ -7,20 +9,39 @@ export interface DesignRequestForm {
   expectedDAU: number;
   region: string;
   scale: string;
+  targetPlatform: TargetPlatform;
+  designDomain: DesignDomain;
+  techStackChoice: string;
+  databaseChoice: string;
+  serverType: string;
+  containerStrategy: string;
 }
 
 export interface DesignRequest {
   productName: string;
   functionalRequirements: string[];
-  nonFunctionalRequirements: string[];
+  nonFunctionalRequirements?: string[];
   expectedDAU: number;
   region: string;
   scale: DesignScale;
+  targetPlatform: TargetPlatform;
+  designDomain: DesignDomain;
+  techStackChoice: string;
+  databaseChoice: string;
+  serverType: string;
+  containerStrategy: string;
 }
 
 export interface DesignResponse {
   designId: string;
   status: string;
+}
+
+export interface DesignSummary {
+  id: string;
+  productName: string;
+  version: number;
+  createdAt: string;
 }
 
 export interface Stage {
@@ -35,6 +56,7 @@ export interface NodeData {
   type: string;
   label: string;
   description?: string;
+  layer?: string;
   hld?: string;
   lld?: string;
   scaling?: string;
@@ -59,6 +81,154 @@ export interface DiagramMetadata {
     label?: string;
     animated?: boolean;
   }>;
+  mermaid?: string;
+}
+
+export type DocumentTab =
+  | 'sow'
+  | 'design'
+  | 'api'
+  | 'taskBreakdown'
+  | 'wireframe';
+
+export interface WireframeScreen {
+  screenName?: string;
+  platform?: string;
+  purpose?: string;
+  layoutDescription?: string;
+  uiComponents?: string[];
+  interactions?: string[];
+  apiBindings?: string[];
+}
+
+export interface DesignComponent {
+  id?: string;
+  name: string;
+  type: string;
+  responsibility?: string;
+  buildOrder?: number;
+  implementationApproach?: string;
+  description?: string;
+  responsibilities?: string[];
+  technologies?: string[];
+  dependencies?: string[];
+}
+
+export interface ApiEndpoint {
+  name?: string;
+  method: string;
+  path: string;
+  description?: string;
+  request?: string;
+  response?: string;
+  auth?: string;
+}
+
+export interface DatabaseEntity {
+  name: string;
+  type?: string;
+  description?: string;
+  fields?: Array<{
+    name: string;
+    type: string;
+    nullable?: boolean;
+    indexed?: boolean;
+    description?: string;
+  }>;
+}
+
+export interface DataFlowStep {
+  step: number;
+  title?: string;
+  from?: string;
+  to?: string;
+  description: string;
+}
+
+export interface ScalingStrategyItem {
+  title: string;
+  strategy: string;
+  threshold?: string;
+}
+
+export interface FailureScenario {
+  failure: string;
+  mitigation: string;
+  impact?: string;
+}
+
+export interface TradeoffItem {
+  decision: string;
+  pros: string[];
+  cons: string[];
+}
+
+export interface SystemDesignDocument {
+  designId?: string;
+  productName?: string;
+  summary?: string;
+  sow?: string;
+  assumptions?: string[];
+  overview?: string;
+  hld?: string;
+  lld?: Array<{
+    componentName?: string;
+    moduleDescription?: string;
+    classes?: string[];
+    interfaces?: string[];
+    sequence?: string[];
+  }>;
+  apiContracts?: Array<{
+    name?: string;
+    method?: string;
+    path?: string;
+    requestSchema?: string;
+    responseSchema?: string;
+    errorCodes?: string[];
+  }>;
+  databaseSchemas?: Array<{
+    entityName?: string;
+    fields?: string[];
+    indexes?: string[];
+  }>;
+  dataFlowScenarios?: Array<{
+    name?: string;
+    trigger?: string;
+    steps?: string[];
+    expectedOutcome?: string;
+  }>;
+  highLevelDesign?: string;
+  lowLevelDesign?: string;
+  apiDesign?: string;
+  databaseDesign?: string;
+  dataFlow?: string;
+  scalingStrategy?: string;
+  failureHandling?: string;
+  tradeoffs?: string;
+  components?: DesignComponent[];
+  apiEndpoints?: ApiEndpoint[];
+  databaseSchema?: DatabaseEntity[];
+  dataFlowSteps?: DataFlowStep[];
+  scalingStrategies?: ScalingStrategyItem[];
+  failureScenarios?: FailureScenario[];
+  tradeoffDecisions?: TradeoffItem[];
+  taskBreakdown?: Array<{
+    moduleName?: string;
+    implementationApproach?: string;
+    tasks?: Array<{
+      taskName?: string;
+      description?: string;
+      hoursExperiencedDeveloper?: number;
+      hoursMidLevelDeveloper?: number;
+      hoursFresher?: number;
+    }>;
+    hoursExperiencedDeveloper?: number;
+    hoursMidLevelDeveloper?: number;
+    hoursFresher?: number;
+  }>;
+  wireframeSummary?: string;
+  wireframeScreens?: WireframeScreen[];
+  diagramMetadata?: DiagramMetadata | null;
 }
 
 export interface DesignState {
@@ -68,6 +238,8 @@ export interface DesignState {
   currentStage: string;
   stages: Stage[];
   diagramMetadata: DiagramMetadata | null;
+  document: SystemDesignDocument | null;
+  activeTab: DocumentTab;
   selectedNode: NodeData | null;
   isAnimating: boolean;
 }

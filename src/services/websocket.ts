@@ -2,7 +2,7 @@ import SockJS from 'sockjs-client/dist/sockjs.min.js';
 import { Client, IMessage } from '@stomp/stompjs';
 import { WebSocketMessage } from '../types';
 
-const WS_BASE_URL = import.meta.env.VITE_WS_BASE_URL || 'http://10.10.1.56:8080';
+const WS_BASE_URL = import.meta.env.VITE_WS_BASE_URL || 'http://10.10.1.75:8080';
 
 export class WebSocketService {
   private client: Client | null = null;

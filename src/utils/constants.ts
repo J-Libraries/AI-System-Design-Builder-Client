@@ -3,8 +3,8 @@
 export const APP_CONFIG = {
   NAME: 'AI System Design Platform',
   VERSION: '1.0.0',
-  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://10.10.1.56:8080',
-  WS_BASE_URL: import.meta.env.VITE_WS_BASE_URL || 'http://10.10.1.56:8080',
+  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://10.10.1.75:8080',
+  WS_BASE_URL: import.meta.env.VITE_WS_BASE_URL || 'http://10.10.1.75:8080',
 };
 
 export const STAGE_NAMES = {

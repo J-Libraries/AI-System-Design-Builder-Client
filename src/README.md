@@ -32,8 +32,8 @@ npm install
 
 2. Configure environment variables (create `.env` file):
 ```env
-VITE_API_BASE_URL=http://10.10.1.56:8080
-VITE_WS_BASE_URL=http://10.10.1.56:8080
+VITE_API_BASE_URL=http://10.10.1.75:8080
+VITE_WS_BASE_URL=http://10.10.1.75:8080
 ```
 
 3. Start development server:
