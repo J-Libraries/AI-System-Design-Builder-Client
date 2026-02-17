@@ -75,11 +75,11 @@ type EdgeData = {
   curvature?: number;
 };
 
-const NODE_WIDTH = 220;
-const LAYOUT_X_GAP = 360;
-const LAYOUT_Y_GAP = 190;
-const LAYOUT_MARGIN_X = 140;
-const LAYOUT_MARGIN_Y = 90;
+const NODE_WIDTH = 180;
+const LAYOUT_X_GAP = 280;
+const LAYOUT_Y_GAP = 140;
+const LAYOUT_MARGIN_X = 60;
+const LAYOUT_MARGIN_Y = 60;
 
 const nodePalette: Record<NodeTypeKey, { border: string; background: string; text: string; legend: string }> = {
   gateway: {
@@ -592,49 +592,50 @@ const CustomNode = ({ data }: { data: any }) => {
 
   return (
     <div
-      className="group min-w-[190px] rounded-xl border-2 px-4 py-3 shadow-2xl transition-transform duration-200 hover:scale-[1.02]"
+      className="group min-w-[150px] rounded-xl border-2 px-3 py-2 shadow-2xl transition-transform duration-200 hover:scale-[1.02] backdrop-blur-md"
       style={{
         borderColor: style.border,
         backgroundColor: style.background,
+        boxShadow: `0 0 20px -5px ${style.border}40`,
       }}
     >
-      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-slate-300" />
+      <Handle type="target" position={Position.Left} className="!h-1.5 !w-1.5 !border-0 !bg-slate-300" />
 
       {type === 'database' ? (
-        <div className="mb-2">
-          <div className="mx-auto h-2 w-[92%] rounded-full border border-amber-200/80 bg-amber-100/30" />
-          <div className="mx-auto -mt-[1px] h-9 w-[92%] border-x border-amber-200/80 bg-amber-100/10" />
-          <div className="mx-auto -mt-[1px] h-2 w-[92%] rounded-full border border-amber-200/80 bg-amber-100/30" />
+        <div className="mb-1.5">
+          <div className="mx-auto h-1.5 w-[92%] rounded-full border border-amber-200/80 bg-amber-100/30" />
+          <div className="mx-auto -mt-[1px] h-7 w-[92%] border-x border-amber-200/80 bg-amber-100/10" />
+          <div className="mx-auto -mt-[1px] h-1.5 w-[92%] rounded-full border border-amber-200/80 bg-amber-100/30" />
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">{style.legend}</p>
+      <div className="flex items-center justify-between gap-1.5">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-300">{style.legend}</p>
         <span
-          className="inline-flex items-center justify-center rounded-md border px-1.5 py-1"
+          className="inline-flex items-center justify-center rounded-md border px-1 py-0.5"
           style={{ borderColor: style.border, backgroundColor: 'rgba(15,23,42,0.35)' }}
         >
-          <Icon className="h-3.5 w-3.5" style={{ color: style.text }} />
+          <Icon className="h-3 w-3" style={{ color: style.text }} />
         </span>
       </div>
 
-      <div className="mt-1 text-sm font-semibold" style={{ color: style.text }}>
+      <div className="mt-1 text-xs font-semibold" style={{ color: style.text }}>
         {data.label}
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-1.5 flex flex-wrap gap-1">
         {data.technology ? (
-          <span className="rounded-md border border-slate-500/40 bg-slate-900/50 px-2 py-0.5 text-[10px] text-slate-200">
+          <span className="rounded-md border border-slate-500/40 bg-slate-900/50 px-1.5 py-0.5 text-[9px] text-slate-200">
             {data.technology}
           </span>
         ) : null}
         {data.layer ? (
-          <span className="rounded-md border border-slate-500/40 bg-slate-900/50 px-2 py-0.5 text-[10px] text-slate-300">
+          <span className="rounded-md border border-slate-500/40 bg-slate-900/50 px-1.5 py-0.5 text-[9px] text-slate-300">
             {data.layer}
           </span>
         ) : null}
       </div>
-      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-slate-300" />
+      <Handle type="source" position={Position.Right} className="!h-1.5 !w-1.5 !border-0 !bg-slate-300" />
     </div>
   );
 };
@@ -767,17 +768,20 @@ export function DiagramCanvas() {
 
   if (!diagramMetadata) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-slate-900">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
-          <p className="text-slate-400">Generating system design diagram...</p>
+      <div className="flex flex-1 items-center justify-center bg-slate-950">
+        <div className="flex flex-col items-center">
+          <div className="relative mb-4 h-16 w-16">
+            <div className="absolute inset-0 animate-ping rounded-full bg-cyan-500/20" />
+            <div className="relative h-full w-full animate-spin rounded-full border-4 border-slate-800 border-t-cyan-500" />
+          </div>
+          <p className="animate-pulse text-sm font-medium tracking-wide text-slate-400">Generating system architecture...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div id="diagram-canvas" className="relative h-full min-h-[620px] bg-slate-900">
+    <div id="diagram-canvas" className="relative h-full min-h-[620px] bg-slate-950">
       <ReactFlow
         nodes={nodes}
         edges={edges}

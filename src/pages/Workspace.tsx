@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, AlertCircle, Download, FileJson, FileSpreadsheet, FileText, Pencil } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Download, FileJson, FileText, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDesignStore } from '../store/designStore';
 import { wsService } from '../services/websocket';
@@ -142,10 +142,6 @@ export function Workspace() {
   const [isDocumentLoading, setIsDocumentLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
   const [isDocumentReady, setIsDocumentReady] = useState(false);
-  const [leftPaneWidth, setLeftPaneWidth] = useState(58);
-  const splitContainerRef = useRef<HTMLDivElement | null>(null);
-  const isResizingRef = useRef(false);
-  const activePointerIdRef = useRef<number | null>(null);
 
   const loadDocument = useCallback(
     async (silent?: boolean) => {
@@ -299,48 +295,7 @@ export function Workspace() {
     };
   }, [designId, isDocumentReady, loadDocument]);
 
-  const stopResize = () => {
-    isResizingRef.current = false;
-    activePointerIdRef.current = null;
-    document.body.style.cursor = '';
-    document.body.style.userSelect = '';
-  };
 
-  const updateWidthFromPointer = (clientX: number) => {
-    if (!splitContainerRef.current) {
-      return;
-    }
-    const rect = splitContainerRef.current.getBoundingClientRect();
-    if (rect.width <= 0) {
-      return;
-    }
-    const pointerPercent = ((clientX - rect.left) / rect.width) * 100;
-    const boundedPercent = Math.min(75, Math.max(28, pointerPercent));
-    setLeftPaneWidth(boundedPercent);
-  };
-
-  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
-    activePointerIdRef.current = event.pointerId;
-    isResizingRef.current = true;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-    updateWidthFromPointer(event.clientX);
-  };
-
-  const onResizeMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!isResizingRef.current || activePointerIdRef.current !== event.pointerId) {
-      return;
-    }
-    updateWidthFromPointer(event.clientX);
-  };
-
-  const onResizeEnd = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerIdRef.current !== null && activePointerIdRef.current !== event.pointerId) {
-      return;
-    }
-    stopResize();
-  };
 
   const handleExportPDF = async () => {
     if (!designId) {
@@ -425,19 +380,20 @@ export function Workspace() {
   };
 
   const headerTabs: Array<{ id: DocumentTab; label: string }> = [
-    { id: 'sow', label: 'SOW' },
-    { id: 'design', label: 'Design' },
-    { id: 'api', label: 'API' },
-    { id: 'taskBreakdown', label: 'Task Breakdown' },
-    { id: 'wireframe', label: 'Wireframe' },
+    { id: 'diagram', label: 'System Design' },
+    { id: 'sow', label: 'Overview' },
+    { id: 'design', label: 'Design Docs' },
+    { id: 'api', label: 'API Blueprint' },
+    { id: 'taskBreakdown', label: 'Tasks' },
+    { id: 'wireframe', label: 'Wireframes' },
   ];
-
   if (isConnecting) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 figma-dots">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
-          <p className="text-lg text-slate-300">Connecting to design workspace...</p>
+          <div className="mx-auto mb-6 h-16 w-16 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin pulse-ring" />
+          <p className="text-base font-medium text-slate-300">Connecting to design workspace...</p>
+          <p className="mt-2 text-xs text-slate-500">Establishing real-time connection</p>
         </div>
       </div>
     );
@@ -445,14 +401,16 @@ export function Workspace() {
 
   if (connectionError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-900">
-        <div className="max-w-md text-center">
-          <AlertCircle className="mx-auto mb-4 h-16 w-16 text-red-400" />
-          <h2 className="mb-2 text-2xl font-bold text-slate-100">Connection Error</h2>
-          <p className="mb-6 text-slate-400">{connectionError}</p>
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 figma-dots">
+        <div className="glass-card max-w-md rounded-2xl p-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 border border-red-500/25">
+            <AlertCircle className="h-8 w-8 text-red-400" />
+          </div>
+          <h2 className="mb-2 text-xl font-bold text-slate-100">Connection Error</h2>
+          <p className="mb-6 text-sm text-slate-400 leading-relaxed">{connectionError}</p>
           <button
             onClick={() => navigate('/')}
-            className="rounded-lg bg-blue-600 px-6 py-3 text-white transition-colors hover:bg-blue-700"
+            className="btn-glow w-full"
           >
             Back to Home
           </button>
@@ -463,127 +421,89 @@ export function Workspace() {
 
   return (
     <WorkspaceErrorBoundary>
-      <div className="flex h-screen flex-col bg-slate-900">
-        <header className="border-b border-slate-700 bg-slate-800 px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <button onClick={() => navigate('/')} className="rounded-lg p-2 transition-colors hover:bg-slate-700">
-                <ArrowLeft className="h-5 w-5 text-slate-400" />
+      <div className="flex h-screen flex-col bg-slate-950 page-enter">
+        <header className="workspace-header-glass px-4 py-3 md:px-6">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            {/* Left: Branding & Back */}
+            <div className="flex items-center gap-4 min-w-0">
+              <button
+                onClick={() => navigate('/')}
+                className="rounded-xl p-2.5 transition-all hover:bg-slate-700/60 border border-transparent hover:border-slate-600/50 text-slate-400 hover:text-cyan-400"
+              >
+                <ArrowLeft className="h-5 w-5" />
               </button>
-              <div>
-                <h1 className="text-xl font-semibold text-slate-100">{productName || 'System Design Workspace'}</h1>
-                <p className="text-sm text-slate-400">Design ID: {designId}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {headerTabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition ${
-                        activeTab === tab.id
-                          ? 'border-blue-500 bg-blue-500/20 text-blue-200'
-                          : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="min-w-0">
+                <h1 className="truncate text-lg font-bold text-slate-100">{productName || 'System Design Workspace'}</h1>
+                <p className="truncate text-[11px] uppercase tracking-widest text-slate-500 font-medium">
+                  ID: <span className="font-mono text-slate-400">{designId}</span>
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            {/* Center: Tabs - Scrollable on mobile */}
+            <div className="hide-scrollbar flex items-center justify-start xl:justify-center overflow-x-auto gap-1.5 py-1 xl:py-0">
+              {headerTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`tab-btn whitespace-nowrap px-4 py-2 text-xs font-semibold tracking-wide transition-all ${activeTab === tab.id
+                    ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_-3px_rgba(6,182,212,0.2)] rounded-lg'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 rounded-lg border border-transparent'
+                    }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex flex-wrap items-center gap-2 xl:justify-end">
               <button
                 onClick={() => navigate(`/?editDesignId=${designId}`)}
-                className="flex items-center gap-2 rounded-lg border border-indigo-500/50 bg-indigo-500/10 px-3 py-2 text-sm text-indigo-100 transition hover:bg-indigo-500/20"
+                className="export-btn border-cyan-500/40 bg-cyan-500/8 text-cyan-200 hover:bg-cyan-500/15"
               >
-                <Pencil className="h-4 w-4" />
-                Modify Prompt
+                <Pencil className="h-3.5 w-3.5" />
+                Edit Prompt
               </button>
-              <div className="mr-2 hidden items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 md:flex">
-                <span className="text-xs text-slate-300">Layout</span>
-                <input
-                  type="range"
-                  min={28}
-                  max={75}
-                  value={Math.round(leftPaneWidth)}
-                  onChange={(event) => setLeftPaneWidth(Number(event.target.value))}
-                  className="w-24 accent-blue-500"
-                />
+
+
+
+              <div className="hidden h-6 w-px bg-slate-700/50 mx-1 md:block" />
+
+              <div className="flex items-center gap-1.5">
+                <button onClick={handleExportSowPdf} disabled={isExporting} title="Export SOW PDF" className="export-btn px-2.5">
+                  <FileText className="h-4 w-4" />
+                </button>
+                <button onClick={handleExportPDF} disabled={isExporting} title="Export Full PDF" className="export-btn px-2.5">
+                  <Download className="h-4 w-4" />
+                </button>
+                <button onClick={handleExportJson} disabled={!designDocument} title="Export JSON" className="export-btn px-2.5">
+                  <FileJson className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                onClick={handleExportSowPdf}
-                disabled={isExporting}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <FileText className="h-4 w-4" />
-                Export SOW PDF
-              </button>
-              <button
-                onClick={handleExportPDF}
-                disabled={isExporting}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <FileText className="h-4 w-4" />
-                Export PDF
-              </button>
-              <button
-                onClick={handleExportTaskCsv}
-                disabled={isExporting}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-                Export Task CSV
-              </button>
-              <button
-                onClick={handleExportDiagramPng}
-                disabled={isExporting}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Download className="h-4 w-4" />
-                Export Diagram PNG
-              </button>
-              <button
-                onClick={handleExportJson}
-                disabled={!designDocument}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <FileJson className="h-4 w-4" />
-                Export JSON
-              </button>
             </div>
           </div>
         </header>
 
         <StageTimeline />
 
-        <div ref={splitContainerRef} className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="h-full min-w-0 overflow-hidden" style={{ flex: `0 0 ${leftPaneWidth}%` }}>
-            <div className="h-full overflow-auto">
+        <div className="flex-1 overflow-hidden relative">
+          {activeTab === 'diagram' ? (
+            <div className="h-full w-full">
               <DiagramCanvas />
             </div>
-          </div>
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Resize workspace panels"
-            tabIndex={0}
-            onPointerDown={startResize}
-            onPointerMove={onResizeMove}
-            onPointerUp={onResizeEnd}
-            onPointerCancel={onResizeEnd}
-            onLostPointerCapture={onResizeEnd}
-            onDoubleClick={() => setLeftPaneWidth(58)}
-            className="group flex w-2 touch-none cursor-col-resize items-center justify-center border-l border-r border-slate-700 bg-slate-800/80 transition-colors hover:bg-blue-500/20"
-          >
-            <div className="h-16 w-1 rounded-full bg-slate-500 transition-colors group-hover:bg-blue-400" />
-          </div>
-          <DocumentTabs
-            designId={designId || null}
-            document={designDocument}
-            loading={isDocumentLoading}
-            onDocumentSaved={setDocument}
-            className="flex-1"
-          />
+          ) : (
+            <div className="h-full w-full overflow-hidden">
+              <DocumentTabs
+                designId={designId || null}
+                document={designDocument}
+                loading={isDocumentLoading}
+                onDocumentSaved={setDocument}
+                className="h-full w-full"
+                showAllSections={false}
+              />
+            </div>
+          )}
         </div>
 
         <ProgressBar />

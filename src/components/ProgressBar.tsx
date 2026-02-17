@@ -1,22 +1,26 @@
-import React from 'react';
 import { useDesignStore } from '../store/designStore';
 
 export function ProgressBar() {
   const progress = useDesignStore((state) => state.progress);
   const currentStage = useDesignStore((state) => state.currentStage);
-  
+
   return (
-    <div className="bg-slate-800 border-t border-slate-700 px-6 py-3">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-sm text-slate-300">
+    <div className="border-t border-slate-700/40 bg-slate-900/70 px-4 py-3 md:px-6 backdrop-blur-md">
+      <div className="">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-300 flex items-center gap-2">
+            {progress > 0 && progress < 100 && (
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            )}
             {currentStage || 'Initializing...'}
           </p>
-          <p className="text-sm font-medium text-slate-200">{progress}%</p>
+          <p className="rounded-lg border border-cyan-500/30 bg-cyan-500/8 px-2.5 py-0.5 text-xs font-semibold text-cyan-200 backdrop-blur-sm">
+            {progress}%
+          </p>
         </div>
-        <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+        <div className="progress-bar-track">
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500 ease-out"
+            className="progress-bar-fill"
             style={{ width: `${progress}%` }}
           />
         </div>

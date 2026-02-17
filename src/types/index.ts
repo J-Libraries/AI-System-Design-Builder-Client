@@ -84,6 +84,7 @@ export interface DiagramMetadata {
 }
 
 export type DocumentTab =
+  | 'diagram'
   | 'sow'
   | 'design'
   | 'api'

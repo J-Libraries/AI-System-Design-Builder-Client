@@ -42,7 +42,9 @@ function DocumentSkeleton() {
 
 function SowPanel({ document }: { document: SystemDesignDocument | null }) {
   if (!document) {
-    return <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">SOW will appear once generation is completed.</div>;
+    return <div className="glass-card flex items-center justify-center p-8 text-sm text-slate-400">
+      <span className="animate-pulse">SOW will appear once generation is completed...</span>
+    </div>;
   }
 
   const sowText = document.sow || '';
@@ -63,7 +65,7 @@ function SowPanel({ document }: { document: SystemDesignDocument | null }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-700 bg-slate-900/70 p-5">
+      <section className="glass-card p-6">
         <div className="mb-3 flex items-center gap-2 text-slate-200">
           <ScrollText className="h-4 w-4 text-violet-300" />
           <h3 className="text-sm font-semibold uppercase tracking-wide">Scope Of Work</h3>
@@ -102,14 +104,16 @@ function SowPanel({ document }: { document: SystemDesignDocument | null }) {
 
 function DesignPanel({ designId, document, onDocumentSaved }: { designId: string | null; document: SystemDesignDocument | null; onDocumentSaved: (document: SystemDesignDocument) => void }) {
   if (!document) {
-    return <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">Design will appear once generation is completed.</div>;
+    return <div className="glass-card flex items-center justify-center p-8 text-sm text-slate-400">
+      <span className="animate-pulse">Design details will appear here shortly...</span>
+    </div>;
   }
 
   const orderedComponents = [...(document.components || [])].sort((a, b) => (a.buildOrder || 999) - (b.buildOrder || 999));
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-700 bg-slate-900/70 p-5">
+      <section className="glass-card p-6">
         <div className="mb-3 flex items-center gap-2 text-slate-200">
           <Layers className="h-4 w-4 text-blue-300" />
           <h3 className="text-sm font-semibold uppercase tracking-wide">Design Summary</h3>
@@ -119,7 +123,7 @@ function DesignPanel({ designId, document, onDocumentSaved }: { designId: string
         </p>
       </section>
 
-      <section className="rounded-xl border border-slate-700 bg-slate-900/70 p-5">
+      <section className="glass-card p-6">
         <div className="mb-3 flex items-center gap-2 text-slate-200">
           <Route className="h-4 w-4 text-cyan-300" />
           <h3 className="text-sm font-semibold uppercase tracking-wide">Module Build Sequence (When + How)</h3>
@@ -157,14 +161,16 @@ function DesignPanel({ designId, document, onDocumentSaved }: { designId: string
 
 function ApiPanel({ document }: { document: SystemDesignDocument | null }) {
   if (!document) {
-    return <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">API list will appear after generation.</div>;
+    return <div className="glass-card flex items-center justify-center p-8 text-sm text-slate-400">
+      <span className="animate-pulse">Analyzing API requirements...</span>
+    </div>;
   }
 
   const apiContracts = document.apiContracts || [];
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-700 bg-slate-900/70 p-5">
+      <section className="glass-card p-6">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-slate-100">
             <Network className="h-4 w-4 text-blue-300" />
@@ -179,7 +185,7 @@ function ApiPanel({ document }: { document: SystemDesignDocument | null }) {
         </p>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900/70">
+      <section className="glass-card overflow-hidden">
         <div className="max-h-[60vh] overflow-auto">
           <table className="min-w-full text-sm">
             <thead className="sticky top-0 z-10 bg-slate-800 text-slate-300">
@@ -236,12 +242,14 @@ function TaskBreakdownPanel({ document }: { document: SystemDesignDocument | nul
   );
 
   if (!document) {
-    return <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">Task breakdown will appear after generation.</div>;
+    return <div className="glass-card flex items-center justify-center p-8 text-sm text-slate-400">
+      <span className="animate-pulse">Calculating task breakdown...</span>
+    </div>;
   }
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-700 bg-slate-900/70 p-5">
+      <section className="glass-card p-6">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-slate-100">
             <ClipboardList className="h-4 w-4 text-emerald-300" />
@@ -258,7 +266,7 @@ function TaskBreakdownPanel({ document }: { document: SystemDesignDocument | nul
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900/70">
+      <section className="glass-card overflow-hidden">
         <div className="max-h-[60vh] overflow-auto">
           <table className="min-w-full text-sm">
             <thead className="sticky top-0 z-10 bg-slate-800 text-slate-300">
@@ -644,8 +652,8 @@ const buildScreenSrcDoc = (screen: any): string => {
       : '<li><code>GET /api/v1/health</code></li><li><code>POST /api/v1/actions</code></li>';
     const nextButtons = (screen?.nextScreenIds || []).length
       ? (screen.nextScreenIds as string[])
-          .map((routeId) => `<button type="button" class="wf-btn" data-nav-screen="${escapeHtmlText(routeId)}">Go to ${escapeHtmlText(routeId)}</button>`)
-          .join('')
+        .map((routeId) => `<button type="button" class="wf-btn" data-nav-screen="${escapeHtmlText(routeId)}">Go to ${escapeHtmlText(routeId)}</button>`)
+        .join('')
       : '<button type="button" class="wf-btn secondary" disabled>End of flow</button>';
     const layoutDescription = escapeHtmlText(screen?.layoutDescription || 'Structured UI layout based on design context.');
     return `<!doctype html>
@@ -882,11 +890,10 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
                     key={screen.routeId}
                     type="button"
                     onClick={() => setSelectedScreenId(screen.routeId)}
-                    className={`w-full rounded-lg border px-3 py-2 text-left transition ${
-                      isActive
+                    className={`w-full rounded-lg border px-3 py-2 text-left transition ${isActive
                         ? 'border-cyan-500/60 bg-cyan-500/20 text-cyan-100'
                         : 'border-slate-700 bg-slate-900/60 text-slate-200 hover:border-slate-500'
-                    }`}
+                      }`}
                   >
                     <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
                       <span className="font-semibold uppercase tracking-wide text-slate-400">#{index + 1}</span>
@@ -935,11 +942,10 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
                       key={preset}
                       type="button"
                       onClick={() => setPreviewZoom(preset)}
-                      className={`rounded border px-2 py-1 text-[11px] ${
-                        previewZoom === preset
+                      className={`rounded border px-2 py-1 text-[11px] ${previewZoom === preset
                           ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-100'
                           : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                      }`}
+                        }`}
                     >
                       {preset}%
                     </button>
@@ -1088,8 +1094,8 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
           </aside>
         </section>
       ) : (
-        <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">
-          Wireframe screens are not available yet.
+        <div className="glass-card flex items-center justify-center p-8 text-sm text-slate-400">
+          <span className="animate-pulse">Wireframes are being generated...</span>
         </div>
       )}
 
@@ -1194,8 +1200,8 @@ export function DocumentTabs({
     <section
       className={
         showAllSections
-          ? `min-w-0 rounded-xl border border-slate-700 bg-slate-950/60 backdrop-blur-sm ${className || ''}`
-          : `h-full min-w-0 border-l border-slate-700 bg-slate-950/60 backdrop-blur-sm ${className || ''}`
+          ? `min-w-0 glass-card backdrop-blur-md ${className || ''}`
+          : `h-full min-w-0 border-l border-slate-700/60 bg-slate-950/60 backdrop-blur-md ${className || ''}`
       }
     >
       <div className="flex h-full flex-col">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Sparkles, TrendingUp, Globe, Users, LayoutTemplate, Smartphone, ServerCog, RefreshCw, Pencil, Trash2, ExternalLink } from 'lucide-react';
+import { Sparkles, TrendingUp, Globe, Users, LayoutTemplate, Smartphone, ServerCog, RefreshCw, Pencil, Trash2, ExternalLink, Cpu, Layers, Zap } from 'lucide-react';
 import { api } from '../services/api';
 import { DesignDomain, DesignRequest, DesignRequestForm, DesignSummary, TargetPlatform } from '../types';
 import { useDesignStore } from '../store/designStore';
@@ -166,12 +166,14 @@ const requestFingerprint = (request: DesignRequest): string => JSON.stringify({
   containerStrategy: request.containerStrategy,
 });
 
+const inputClass = 'premium-input w-full';
+
 export function CreateDesign() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const setDesignId = useDesignStore((state) => state.setDesignId);
   const setProductName = useDesignStore((state) => state.setProductName);
-  
+
   const [formData, setFormData] = useState<DesignRequestForm>({
     productName: '',
     functionalRequirements: '',
@@ -185,7 +187,7 @@ export function CreateDesign() {
     serverType: SERVER_TYPE_OPTIONS[0],
     containerStrategy: CONTAINER_STRATEGY_OPTIONS[0],
   });
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingDesigns, setIsLoadingDesigns] = useState(false);
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(false);
@@ -195,12 +197,12 @@ export function CreateDesign() {
   const [selectedDesignId, setSelectedDesignId] = useState<string>('');
   const [editingDesignId, setEditingDesignId] = useState<string | null>(null);
   const [loadedRequestFingerprint, setLoadedRequestFingerprint] = useState<string | null>(null);
-  
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     if (name === 'targetPlatform') {
       const platform = value as TargetPlatform;
-      setFormData((prev) => {
+      setFormData((prev: DesignRequestForm) => {
         const validDomains = PLATFORM_DOMAIN_MAP[platform];
         const nextDomain = validDomains.includes(prev.designDomain) ? prev.designDomain : validDomains[0];
         const validStacks = STACK_OPTIONS[nextDomain];
@@ -218,7 +220,7 @@ export function CreateDesign() {
 
     if (name === 'designDomain') {
       const domain = value as DesignDomain;
-      setFormData((prev) => ({
+      setFormData((prev: DesignRequestForm) => ({
         ...prev,
         designDomain: domain,
         techStackChoice: STACK_OPTIONS[domain][0],
@@ -226,7 +228,7 @@ export function CreateDesign() {
       return;
     }
 
-    setFormData((prev) => ({
+    setFormData((prev: DesignRequestForm) => ({
       ...prev,
       [name]: name === 'expectedDAU' ? parseInt(value) || 0 : value,
     }));
@@ -338,12 +340,12 @@ export function CreateDesign() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editDesignIdFromQuery]);
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
-    
+
     try {
       const payload: DesignRequest = buildPayloadFromForm(formData);
 
@@ -372,69 +374,84 @@ export function CreateDesign() {
       setIsSubmitting(false);
     }
   };
-  
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="container mx-auto px-4 py-12">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full mb-4">
-            <Sparkles className="w-4 h-4 text-blue-400" />
-            <span className="text-sm text-blue-400">AI-Powered System Design</span>
+    <div className="min-h-screen bg-slate-950 relative overflow-hidden page-enter">
+      {/* Animated Background Orbs */}
+      <div className="orb orb-1" />
+      <div className="orb orb-2" />
+      <div className="orb orb-3" />
+
+      {/* Dot pattern overlay */}
+      <div className="fixed inset-0 figma-dots pointer-events-none" />
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-12">
+        {/* Hero Header */}
+        <div className="mb-12 text-center fade-in-up">
+          <div className="hero-pill mb-6 inline-flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-cyan-300" />
+            <span className="relative z-10 text-xs font-semibold uppercase tracking-widest text-cyan-200">AI System Design Studio</span>
           </div>
-          <h1 className="text-4xl font-bold text-slate-100 mb-4">
-            Design Your System Architecture
+          <h1 className="mb-4 text-5xl font-extrabold tracking-tight gradient-text leading-tight" style={{ lineHeight: 1.15 }}>
+            Build production-ready<br />system designs
           </h1>
-          <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-            Provide your requirements and let our AI generate a comprehensive system design
-            with high-level and low-level architecture diagrams.
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-400 font-light">
+            Add your requirements once, then generate architecture, APIs, task breakdowns,
+            wireframes, and scope of work — all in one workspace.
           </p>
         </div>
-        
-        {/* Form */}
-        <div className="max-w-3xl mx-auto">
-          <form onSubmit={handleSubmit} className="bg-slate-800 rounded-xl shadow-2xl p-8 border border-slate-700">
-            <div className="space-y-6">
-              <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-4">
+
+        {/* Main Form Card */}
+        <div className="mx-auto max-w-4xl fade-in-up" style={{ animationDelay: '0.15s' }}>
+          <form onSubmit={handleSubmit} className="glass-card rounded-3xl p-7 md:p-9">
+            <div className="space-y-7">
+
+              {/* Existing Designs Panel */}
+              <div className="designs-panel">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300">Existing Designs</h3>
+                  <h3 className="premium-label" style={{ marginBottom: 0 }}>
+                    <Layers className="h-3.5 w-3.5 text-cyan-400" />
+                    Existing Designs
+                  </h3>
                   <button
                     type="button"
                     onClick={refreshDesigns}
                     disabled={isLoadingDesigns}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-60"
+                    className="mini-action-btn border-slate-600/50 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 hover:text-white"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${isLoadingDesigns ? 'animate-spin' : ''}`} />
                     Refresh
                   </button>
                 </div>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto_auto]">
-                  <select
-                    value={selectedDesignId}
-                    onChange={(event) => setSelectedDesignId(event.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select an existing design</option>
-                    {existingDesigns.map((design) => (
-                      <option key={design.id} value={design.id}>
-                        {design.productName} (v{design.version}) - {new Date(design.createdAt).toLocaleString()}
-                      </option>
-                    ))}
-                  </select>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                  <div style={{ flex: '1 1 0%', minWidth: '200px' }}>
+                    <select
+                      value={selectedDesignId}
+                      onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setSelectedDesignId(event.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select an existing design</option>
+                      {existingDesigns.map((design: DesignSummary) => (
+                        <option key={design.id} value={design.id}>
+                          {design.productName} (v{design.version}) - {new Date(design.createdAt).toLocaleString()}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <button
                     type="button"
                     onClick={() => loadDesignPrompt(selectedDesignId)}
                     disabled={!selectedDesignId || isLoadingPrompt}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-blue-500/50 bg-blue-500/10 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/20 disabled:opacity-60"
+                    className="mini-action-btn border-cyan-400 bg-cyan-600 text-white font-semibold hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Pencil className="h-3.5 w-3.5" />
-                    {isLoadingPrompt ? 'Loading...' : 'Load To Form'}
+                    {isLoadingPrompt ? 'Loading...' : 'Load'}
                   </button>
                   <button
                     type="button"
                     onClick={() => selectedDesignId && navigate(`/workspace/${selectedDesignId}`)}
                     disabled={!selectedDesignId}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-60"
+                    className="mini-action-btn border-emerald-400 bg-emerald-600 text-white font-semibold hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Open
@@ -443,29 +460,35 @@ export function CreateDesign() {
                     type="button"
                     onClick={handleDeleteDesign}
                     disabled={!selectedDesignId || isDeleting}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/20 disabled:opacity-60"
+                    className="mini-action-btn border-red-400 bg-red-600 text-white font-semibold hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    {isDeleting ? 'Deleting...' : 'Delete'}
+                    {isDeleting ? '...' : 'Delete'}
                   </button>
                 </div>
                 {editingDesignId ? (
-                  <div className="mt-3 flex items-center justify-between rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs text-blue-100">
-                    <span>Editing existing design: {editingDesignId}</span>
+                  <div className="mt-3 flex items-center justify-between rounded-xl border border-cyan-500/25 bg-cyan-500/8 px-4 py-2.5 text-xs text-cyan-200">
+                    <span className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                      Editing design: <span className="font-mono text-[11px] text-cyan-300">{editingDesignId}</span>
+                    </span>
                     <button
                       type="button"
                       onClick={clearEditMode}
-                      className="rounded border border-blue-400/40 px-2 py-1 hover:bg-blue-500/20"
+                      className="rounded-lg border border-cyan-400/30 px-2.5 py-1 font-medium transition hover:bg-cyan-500/15"
                     >
-                      Clear Edit Mode
+                      Clear
                     </button>
                   </div>
                 ) : null}
               </div>
 
+              <div className="section-divider" />
+
               {/* Product Name */}
               <div>
-                <label htmlFor="productName" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="productName" className="premium-label">
+                  <Cpu className="h-3.5 w-3.5 text-violet-400" />
                   Product Name *
                 </label>
                 <input
@@ -476,16 +499,20 @@ export function CreateDesign() {
                   value={formData.productName}
                   onChange={handleChange}
                   placeholder="e.g., Instagram, Netflix, Uber"
-                  className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-4">
-                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">Design Scope</h3>
+              {/* Design Scope */}
+              <div className="scope-section">
+                <h3 className="premium-label mb-4">
+                  <LayoutTemplate className="h-3.5 w-3.5 text-cyan-400" />
+                  Design Scope
+                </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div>
-                    <label htmlFor="targetPlatform" className="mb-2 block text-sm font-medium text-slate-300">
-                      <Smartphone className="mr-1 inline h-4 w-4" />
+                    <label htmlFor="targetPlatform" className="premium-label">
+                      <Smartphone className="h-3.5 w-3.5 text-pink-400" />
                       Target Platform *
                     </label>
                     <select
@@ -494,7 +521,7 @@ export function CreateDesign() {
                       required
                       value={formData.targetPlatform}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
                       <option value="WEB">Web</option>
                       <option value="MOBILE">Mobile</option>
@@ -503,8 +530,8 @@ export function CreateDesign() {
                   </div>
 
                   <div>
-                    <label htmlFor="designDomain" className="mb-2 block text-sm font-medium text-slate-300">
-                      <LayoutTemplate className="mr-1 inline h-4 w-4" />
+                    <label htmlFor="designDomain" className="premium-label">
+                      <LayoutTemplate className="h-3.5 w-3.5 text-amber-400" />
                       System Design Type *
                     </label>
                     <select
@@ -513,9 +540,9 @@ export function CreateDesign() {
                       required
                       value={formData.designDomain}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
-                      {availableDesignDomains.map((domain) => (
+                      {availableDesignDomains.map((domain: DesignDomain) => (
                         <option key={domain} value={domain}>
                           {DOMAIN_OPTIONS[domain]}
                         </option>
@@ -524,8 +551,8 @@ export function CreateDesign() {
                   </div>
 
                   <div>
-                    <label htmlFor="techStackChoice" className="mb-2 block text-sm font-medium text-slate-300">
-                      <ServerCog className="mr-1 inline h-4 w-4" />
+                    <label htmlFor="techStackChoice" className="premium-label">
+                      <ServerCog className="h-3.5 w-3.5 text-emerald-400" />
                       Stack / Focus *
                     </label>
                     <select
@@ -534,9 +561,9 @@ export function CreateDesign() {
                       required
                       value={formData.techStackChoice}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
-                      {STACK_OPTIONS[formData.designDomain].map((option) => (
+                      {STACK_OPTIONS[formData.designDomain].map((option: string) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -545,9 +572,11 @@ export function CreateDesign() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="section-divider" style={{ margin: '16px 0' }} />
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div>
-                    <label htmlFor="databaseChoice" className="mb-2 block text-sm font-medium text-slate-300">
+                    <label htmlFor="databaseChoice" className="premium-label">
                       Database *
                     </label>
                     <select
@@ -556,7 +585,7 @@ export function CreateDesign() {
                       required
                       value={formData.databaseChoice}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
                       {DATABASE_OPTIONS.map((option) => (
                         <option key={option} value={option}>
@@ -567,7 +596,7 @@ export function CreateDesign() {
                   </div>
 
                   <div>
-                    <label htmlFor="serverType" className="mb-2 block text-sm font-medium text-slate-300">
+                    <label htmlFor="serverType" className="premium-label">
                       Server Type *
                     </label>
                     <select
@@ -576,7 +605,7 @@ export function CreateDesign() {
                       required
                       value={formData.serverType}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
                       {SERVER_TYPE_OPTIONS.map((option) => (
                         <option key={option} value={option}>
@@ -587,8 +616,8 @@ export function CreateDesign() {
                   </div>
 
                   <div>
-                    <label htmlFor="containerStrategy" className="mb-2 block text-sm font-medium text-slate-300">
-                      Docker / Container Strategy *
+                    <label htmlFor="containerStrategy" className="premium-label">
+                      Container Strategy *
                     </label>
                     <select
                       id="containerStrategy"
@@ -596,7 +625,7 @@ export function CreateDesign() {
                       required
                       value={formData.containerStrategy}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={inputClass}
                     >
                       {CONTAINER_STRATEGY_OPTIONS.map((option) => (
                         <option key={option} value={option}>
@@ -607,10 +636,10 @@ export function CreateDesign() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Functional Requirements */}
               <div>
-                <label htmlFor="functionalRequirements" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="functionalRequirements" className="premium-label">
                   Functional Requirements *
                 </label>
                 <textarea
@@ -621,16 +650,15 @@ export function CreateDesign() {
                   onChange={handleChange}
                   rows={4}
                   placeholder="Describe what your system should do (e.g., user authentication, photo upload, real-time chat)"
-                  className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  className={`${inputClass} min-h-[132px] resize-y`}
                 />
               </div>
-              
+
               {/* Grid for smaller inputs */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Expected DAU */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                  <label htmlFor="expectedDAU" className="block text-sm font-medium text-slate-300 mb-2">
-                    <Users className="w-4 h-4 inline mr-1" />
+                  <label htmlFor="expectedDAU" className="premium-label">
+                    <Users className="w-3.5 h-3.5 text-blue-400" />
                     Expected DAU *
                   </label>
                   <input
@@ -642,14 +670,13 @@ export function CreateDesign() {
                     value={formData.expectedDAU}
                     onChange={handleChange}
                     placeholder="1000000"
-                    className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={inputClass}
                   />
                 </div>
-                
-                {/* Region */}
+
                 <div>
-                  <label htmlFor="region" className="block text-sm font-medium text-slate-300 mb-2">
-                    <Globe className="w-4 h-4 inline mr-1" />
+                  <label htmlFor="region" className="premium-label">
+                    <Globe className="w-3.5 h-3.5 text-teal-400" />
                     Region *
                   </label>
                   <select
@@ -658,7 +685,7 @@ export function CreateDesign() {
                     required
                     value={formData.region}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={inputClass}
                   >
                     <option value="US">United States</option>
                     <option value="EU">Europe</option>
@@ -666,11 +693,10 @@ export function CreateDesign() {
                     <option value="GLOBAL">Global</option>
                   </select>
                 </div>
-                
-                {/* Scale */}
+
                 <div>
-                  <label htmlFor="scale" className="block text-sm font-medium text-slate-300 mb-2">
-                    <TrendingUp className="w-4 h-4 inline mr-1" />
+                  <label htmlFor="scale" className="premium-label">
+                    <TrendingUp className="w-3.5 h-3.5 text-orange-400" />
                     Scale *
                   </label>
                   <select
@@ -679,7 +705,7 @@ export function CreateDesign() {
                     required
                     value={formData.scale}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={inputClass}
                   >
                     <option value="small">Small</option>
                     <option value="medium">Medium</option>
@@ -688,53 +714,62 @@ export function CreateDesign() {
                   </select>
                 </div>
               </div>
-              
+
               {/* Error Message */}
               {error && (
-                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                  <p className="text-sm text-red-400">{error}</p>
+                <div className="rounded-2xl border border-red-500/25 bg-red-500/8 p-4 backdrop-blur-sm">
+                  <p className="text-sm text-red-300 font-medium">{error}</p>
                 </div>
               )}
-              
+
               {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-slate-600 disabled:to-slate-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl disabled:shadow-none flex items-center justify-center gap-2"
+                className="btn-glow flex w-full items-center justify-center gap-3"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    {editingDesignId ? 'Regenerating Design...' : 'Generating Design...'}
+                    <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    <span className="relative z-10">{editingDesignId ? 'Regenerating Design...' : 'Generating Design...'}</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5" />
-                    {editingDesignId ? 'Regenerate Existing Design' : 'Generate System Design'}
+                    <Sparkles className="w-5 h-5 relative z-10" />
+                    <span className="relative z-10">{editingDesignId ? 'Regenerate Existing Design' : 'Generate System Design'}</span>
                   </>
                 )}
               </button>
             </div>
           </form>
-          
+
           {/* Info Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-              <h3 className="font-semibold text-slate-200 mb-2">AI-Powered</h3>
-              <p className="text-sm text-slate-400">
-                Our AI analyzes your requirements and generates optimal system architectures
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="glass-card float-card rounded-2xl p-5 fade-in-up fade-in-up-delay-1">
+              <div className="feature-icon mb-4">
+                <Cpu className="h-5 w-5 text-cyan-300" />
+              </div>
+              <h3 className="mb-2 text-sm font-semibold text-slate-100">AI-Guided Architecture</h3>
+              <p className="text-sm leading-relaxed text-slate-400 font-light">
+                Our AI analyzes your requirements and generates optimal, scalable system architectures.
               </p>
             </div>
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-              <h3 className="font-semibold text-slate-200 mb-2">Interactive Diagrams</h3>
-              <p className="text-sm text-slate-400">
-                Explore your design with interactive, zoomable diagrams
+            <div className="glass-card float-card rounded-2xl p-5 fade-in-up fade-in-up-delay-2">
+              <div className="feature-icon mb-4" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.1))', borderColor: 'rgba(139, 92, 246, 0.2)' }}>
+                <Layers className="h-5 w-5 text-violet-300" />
+              </div>
+              <h3 className="mb-2 text-sm font-semibold text-slate-100">Interactive Diagrams</h3>
+              <p className="text-sm leading-relaxed text-slate-400 font-light">
+                Explore your design with interactive, zoomable diagrams and animated data flows.
               </p>
             </div>
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-              <h3 className="font-semibold text-slate-200 mb-2">Export Ready</h3>
-              <p className="text-sm text-slate-400">
-                Download your designs as PNG or PDF for presentations
+            <div className="glass-card float-card rounded-2xl p-5 fade-in-up fade-in-up-delay-3">
+              <div className="feature-icon mb-4" style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.1))', borderColor: 'rgba(16, 185, 129, 0.2)' }}>
+                <Zap className="h-5 w-5 text-emerald-300" />
+              </div>
+              <h3 className="mb-2 text-sm font-semibold text-slate-100">Export Ready</h3>
+              <p className="text-sm leading-relaxed text-slate-400 font-light">
+                Download your designs as PDF, PNG, CSV, or JSON for presentations and handoffs.
               </p>
             </div>
           </div>

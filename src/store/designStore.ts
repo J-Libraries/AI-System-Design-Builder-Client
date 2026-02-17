@@ -34,22 +34,22 @@ const initialState: DesignState = {
   ],
   diagramMetadata: null,
   document: null,
-  activeTab: 'sow',
+  activeTab: 'diagram',
   selectedNode: null,
   isAnimating: false,
 };
 
 export const useDesignStore = create<DesignStore>((set) => ({
   ...initialState,
-  
+
   setDesignId: (id) => set({ designId: id }),
-  
+
   setProductName: (name) => set({ productName: name }),
-  
+
   setProgress: (progress) => set({ progress }),
-  
+
   setCurrentStage: (stage) => set({ currentStage: stage }),
-  
+
   updateStage: (stageName, status, payload) =>
     set((state) => {
       const normalizedStatus: Stage['status'] =
@@ -61,11 +61,11 @@ export const useDesignStore = create<DesignStore>((set) => ({
           stages: state.stages.map((stage) =>
             stage.name === stageName
               ? {
-                  ...stage,
-                  status: normalizedStatus,
-                  completedAt: normalizedStatus === 'COMPLETED' ? new Date().toISOString() : stage.completedAt,
-                  payload
-                }
+                ...stage,
+                status: normalizedStatus,
+                completedAt: normalizedStatus === 'COMPLETED' ? new Date().toISOString() : stage.completedAt,
+                payload
+              }
               : stage
           )
         };
@@ -83,16 +83,16 @@ export const useDesignStore = create<DesignStore>((set) => ({
         ]
       };
     }),
-  
+
   setDiagramMetadata: (metadata) => set({ diagramMetadata: metadata }),
 
   setDocument: (document) => set({ document }),
 
   setActiveTab: (tab) => set({ activeTab: tab }),
-  
+
   setSelectedNode: (node) => set({ selectedNode: node }),
-  
+
   setIsAnimating: (isAnimating) => set({ isAnimating }),
-  
+
   reset: () => set(initialState),
 }));

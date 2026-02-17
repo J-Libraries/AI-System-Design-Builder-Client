@@ -1,64 +1,77 @@
 import React from 'react';
+import { Check, Clock, AlertCircle, Sparkles } from 'lucide-react';
 import { useDesignStore } from '../store/designStore';
-import { Check, Clock, AlertCircle } from 'lucide-react';
 
 export function StageTimeline() {
   const stages = useDesignStore((state) => state.stages);
-  
+
   const getStageIcon = (status: string) => {
     switch (status) {
       case 'COMPLETED':
-        return <Check className="w-5 h-5 text-green-400" />;
+        return <Check className="h-4 w-4 text-emerald-300" />;
       case 'IN_PROGRESS':
-        return <Clock className="w-5 h-5 text-blue-400 animate-pulse" />;
+        return <Clock className="h-4 w-4 animate-pulse text-cyan-300" />;
       case 'FAILED':
-        return <AlertCircle className="w-5 h-5 text-red-400" />;
+        return <AlertCircle className="h-4 w-4 text-rose-300" />;
       default:
-        return <div className="w-5 h-5 rounded-full border-2 border-slate-600" />;
+        return <div className="h-2 w-2 rounded-full bg-slate-500" />;
     }
   };
-  
-  const getStageColor = (status: string) => {
+
+  const stageClasses = (status: string) => {
     switch (status) {
       case 'COMPLETED':
-        return 'bg-green-500';
+        return 'stage-chip completed';
       case 'IN_PROGRESS':
-        return 'bg-blue-500';
+        return 'stage-chip in-progress';
       case 'FAILED':
-        return 'bg-red-500';
+        return 'stage-chip failed';
       default:
-        return 'bg-slate-700';
+        return 'stage-chip pending';
     }
   };
-  
+
+  const prettyStatus = (status: string) =>
+    status === 'IN_PROGRESS' ? 'In progress' : status.charAt(0) + status.slice(1).toLowerCase();
+
   return (
-    <div className="bg-slate-800 border-b border-slate-700 px-6 py-4">
-      <div className="flex items-center justify-between max-w-7xl mx-auto">
-        {stages.map((stage, index) => (
-          <React.Fragment key={stage.name}>
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700">
-                {getStageIcon(stage.status)}
-              </div>
-              <div className="text-center">
-                <p className="text-sm font-medium text-slate-200">{stage.name}</p>
-                <p className="text-xs text-slate-400 capitalize">{stage.status.toLowerCase().replace('_', ' ')}</p>
-              </div>
-            </div>
-            {index < stages.length - 1 && (
-              <div className="flex-1 h-1 mx-4 bg-slate-700 rounded-full overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-500 ${
-                    stage.status === 'COMPLETED' ? getStageColor('COMPLETED') : ''
-                  }`}
-                  style={{
-                    width: stage.status === 'COMPLETED' ? '100%' : '0%',
-                  }}
-                />
-              </div>
-            )}
-          </React.Fragment>
-        ))}
+    <div className="border-b border-white/5 bg-slate-900/20 px-4 py-3 md:px-6 backdrop-blur-xl">
+      <div className="">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+            <Sparkles className="h-3 w-3 text-cyan-400" />
+            Generation Timeline
+          </p>
+          <p className="text-[10px] text-slate-500 font-medium">Live stage updates</p>
+        </div>
+        <div className="hide-scrollbar overflow-x-auto">
+          <div className="flex min-w-max items-center gap-2 pb-1">
+            {stages.map((stage, index) => (
+              <React.Fragment key={stage.name}>
+                <div className={stageClasses(stage.status)}>
+                  <div className={`flex h-6 w-6 items-center justify-center rounded-lg ${stage.status === 'COMPLETED' ? 'bg-emerald-500/10' :
+                    stage.status === 'IN_PROGRESS' ? 'bg-cyan-500/10' :
+                      stage.status === 'FAILED' ? 'bg-rose-500/10' : 'bg-slate-800/50'
+                    }`}>
+                    {getStageIcon(stage.status)}
+                  </div>
+                  <div>
+                    <p className={`text-[10px] font-bold uppercase tracking-wider ${stage.status === 'PENDING' ? 'text-slate-500' : 'text-slate-200'
+                      }`}>{stage.name}</p>
+                    <p className="text-[10px] capitalize text-slate-400/60">{prettyStatus(stage.status)}</p>
+                  </div>
+                </div>
+                {index < stages.length - 1 && (
+                  <div className="h-px w-6" style={{
+                    background: stage.status === 'COMPLETED'
+                      ? 'linear-gradient(90deg, rgba(16,185,129,0.4), rgba(6,182,212,0.2))'
+                      : 'rgba(71,85,105,0.2)'
+                  }} />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
