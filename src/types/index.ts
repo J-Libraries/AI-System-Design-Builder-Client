@@ -92,12 +92,15 @@ export type DocumentTab =
 
 export interface WireframeScreen {
   screenName?: string;
+  routeId?: string;
   platform?: string;
   purpose?: string;
   layoutDescription?: string;
   uiComponents?: string[];
   interactions?: string[];
   apiBindings?: string[];
+  nextScreenIds?: string[];
+  screenHtml?: string;
 }
 
 export interface DesignComponent {

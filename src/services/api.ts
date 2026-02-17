@@ -315,12 +315,17 @@ export const normalizeDocument = (raw: any): SystemDesignDocument => {
     wireframeSummary: raw.wireframeSummary || raw.wireframe_summary || '',
     wireframeScreens: wireframeScreens.map((screen: any) => ({
       screenName: screen.screenName || screen.screen_name || '',
+      routeId: screen.routeId || screen.route_id || '',
       platform: screen.platform || '',
       purpose: screen.purpose || '',
       layoutDescription: screen.layoutDescription || screen.layout_description || '',
       uiComponents: Array.isArray(screen.uiComponents) ? screen.uiComponents : (Array.isArray(screen.ui_components) ? screen.ui_components : []),
       interactions: Array.isArray(screen.interactions) ? screen.interactions : [],
       apiBindings: Array.isArray(screen.apiBindings) ? screen.apiBindings : (Array.isArray(screen.api_bindings) ? screen.api_bindings : []),
+      nextScreenIds: Array.isArray(screen.nextScreenIds)
+        ? screen.nextScreenIds
+        : (Array.isArray(screen.next_screen_ids) ? screen.next_screen_ids : []),
+      screenHtml: screen.screenHtml || screen.screen_html || '',
     })),
     diagramMetadata: raw.diagramMetadata || raw.diagram_metadata || null,
   };
