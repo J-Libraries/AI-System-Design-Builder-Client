@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, Code2, Layers, Monitor, MonitorSmartphone, Network, PlayCircle, Route, ScrollText, SlidersHorizontal, Smartphone, Sparkles, X } from 'lucide-react';
+import { ChevronDown, ClipboardList, Code2, Hand, Layers, Loader2, Maximize2, Monitor, MonitorSmartphone, MousePointer2, Network, PlayCircle, Route, ScrollText, Search, Send, Settings, SlidersHorizontal, Smartphone, Sparkles, X } from 'lucide-react';
 import { useDesignStore } from '../store/designStore';
 import { SystemDesignDocument } from '../types';
+import { api } from '../services/api';
+import { toast } from 'sonner';
 import { ComponentStudio } from './ComponentStudio';
 import { MermaidDiagram } from './MermaidDiagram';
 
@@ -360,197 +362,69 @@ const buildScreenSrcDoc = (screen: any): string => {
   const baseCss = `
     :root {
       color-scheme: light;
-      --wf-bg: #eef2ff;
+      --wf-bg: #fdfdff;
       --wf-surface: #ffffff;
-      --wf-surface-alt: #f8fafc;
-      --wf-border: #d8dfe9;
-      --wf-border-strong: #b6c2d4;
-      --wf-text: #0f172a;
-      --wf-muted: #526176;
-      --wf-primary: #0b67f5;
-      --wf-primary-strong: #0755cc;
-      --wf-success: #0f9f6e;
-      --wf-radius: 16px;
-      --wf-shadow: 0 22px 45px -28px rgba(15, 23, 42, 0.48);
+      --wf-surface-soft: #f4f7fb;
+      --wf-border: #e6ebf1;
+      --wf-border-focus: #3b82f6;
+      --wf-text-main: #1e293b;
+      --wf-text-muted: #64748b;
+      --wf-primary: #3b82f6;
+      --wf-accent: #8b5cf6;
+      --wf-success: #10b981;
+      --wf-radius-xl: 24px;
+      --wf-radius-lg: 16px;
+      --wf-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --wf-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --wf-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      --wf-glass: rgba(255, 255, 255, 0.7);
+      --wf-glass-border: rgba(255, 255, 255, 0.3);
     }
     * {
       box-sizing: border-box;
-      font-family: "Manrope", "Plus Jakarta Sans", Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    html, body { margin: 0; min-height: 100%; }
     body {
-      color: var(--wf-text);
-      background:
-        radial-gradient(circle at 10% 10%, #dbeafe 0%, transparent 30%),
-        radial-gradient(circle at 85% 78%, #ddd6fe 0%, transparent 35%),
-        linear-gradient(180deg, #f8faff 0%, #eef4ff 100%);
-      position: relative;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, system-ui, sans-serif;
+      color: var(--wf-text-main);
+      background-color: var(--wf-bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.03) 0, transparent 50%), 
+        radial-gradient(at 50% 0%, rgba(139, 92, 246, 0.02) 0, transparent 50%);
+      line-height: 1.5;
     }
-    body:before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
-      background-size: 26px 26px;
-      opacity: .6;
-      z-index: 0;
-    }
-    body > * {
-      position: relative;
-      z-index: 1;
-    }
-    h1, h2, h3, h4, h5 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
-    p { margin: 0; color: var(--wf-muted); line-height: 1.55; }
-    ul, ol { margin: 0; padding-left: 18px; }
-    li { color: #243447; line-height: 1.45; }
-    .wf-app {
-      min-height: 100vh;
-      width: min(1280px, 96vw);
+    .wf-container {
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 20px;
-      display: grid;
-      gap: 16px;
-      align-content: start;
+      padding: 40px 24px;
+    }
+    .wf-glass-card {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-xl);
+      box-shadow: var(--wf-shadow-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
     }
     .wf-header {
-      border: 1px solid var(--wf-border);
-      background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: var(--wf-shadow);
+      padding: 32px;
+      border-bottom: 1px solid var(--wf-border);
+      background: linear-gradient(135deg, #ffffff 0%, #f9fbff 100%);
     }
-    .wf-header h1 { margin-bottom: 10px; font-size: 28px; }
-    .wf-header p { max-width: 920px; }
-    .wf-main {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .wf-card,
-    section,
-    article,
-    aside,
-    nav {
-      border: 1px solid var(--wf-border);
-      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-      border-radius: var(--wf-radius);
-      padding: 14px 16px;
-      box-shadow: 0 10px 28px -22px rgba(15, 23, 42, 0.35);
-    }
-    .wf-card h2,
-    section > h2,
-    article > h2 {
-      margin: 0 0 10px 0;
-      font-size: 12px;
-      color: #3b4c63;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 800;
-    }
-    .wf-grid {
-      display: grid;
-      gap: 14px;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-    .wf-col-12 { grid-column: span 12; }
-    .wf-col-8 { grid-column: span 8; }
-    .wf-col-6 { grid-column: span 6; }
-    .wf-col-4 { grid-column: span 4; }
-    .wf-col-3 { grid-column: span 3; }
-    .wf-toolbar {
-      display: flex;
-      flex-wrap: wrap;
+    .wf-tag {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1px solid var(--wf-border);
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .wf-toolbar .wf-title {
-      font-weight: 700;
-      color: #14233a;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .wf-stats {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .wf-stat {
-      border: 1px solid #c7d6ea;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: #244265;
-      background: #f5f9ff;
-      font-weight: 600;
-    }
-    .wf-footer {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      border: 1px solid var(--wf-border);
-      background: #f8fbff;
-      border-radius: var(--wf-radius);
-      padding: 12px;
-    }
-    .wf-chip {
-      border: 1px solid #bdd8ff;
-      color: #1553a1;
-      background: #ebf3ff;
-      border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 12px;
+      border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       text-transform: uppercase;
-      letter-spacing: .04em;
-    }
-    .wf-btn, .wf-footer button, .wf-footer a, button[data-nav-screen], a[data-nav-screen], button, a[data-nav-screen] {
-      cursor: pointer;
-      border: 1px solid var(--wf-primary);
-      background: linear-gradient(180deg, #1b7eff 0%, #0b67f5 100%);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: .01em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all .18s ease;
-      box-shadow: 0 10px 18px -14px rgba(11, 103, 245, 0.85);
-    }
-    .wf-btn:hover, button[data-nav-screen]:hover, a[data-nav-screen]:hover {
-      background: linear-gradient(180deg, #0f6df7 0%, #0857d2 100%);
-      transform: translateY(-1px);
-    }
-    .wf-btn.secondary {
-      background: #ffffff;
+      letter-spacing: 0.05em;
+      background: rgba(59, 130, 246, 0.1);
       color: var(--wf-primary);
-      border-color: #9ec5ff;
-      box-shadow: none;
-    }
-    button[disabled], .wf-btn:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-    input, select, textarea {
       width: 100%;
       border: 1px solid var(--wf-border);
       border-radius: 10px;
@@ -713,7 +587,16 @@ const buildScreenSrcDoc = (screen: any): string => {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${baseCss}</style></head><body>${html}${navScript}</body></html>`;
 };
 
-function WireframePanel({ document: designDocument }: { document: SystemDesignDocument | null }) {
+function ScreensPanel({ document: designDocument, designId }: { document: SystemDesignDocument | null; designId: string | null }) {
+  const [iterationPrompt, setIterationPrompt] = useState('');
+  const [isIterating, setIsIterating] = useState(false);
+  const [selectedScreenId, setSelectedScreenId] = useState<string | null>(null);
+  const [canvasZoom, setCanvasZoom] = useState(0.85);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [chatHistory, setChatHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
+    { role: 'assistant', text: 'I can help you refine these designs. Select a screen to target specific changes, or just tell me what to update globally.' }
+  ]);
+
   const screens = useMemo(() => {
     const raw = designDocument?.wireframeScreens || [];
     return raw.map((screen, index) => {
@@ -723,6 +606,381 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
         ...screen,
         screenName: name,
         routeId,
+      };
+    });
+  }, [designDocument]);
+
+  const screenMap = useMemo(() => {
+    const map = new Map<string, any>();
+    screens.forEach((screen) => map.set(screen.routeId, screen));
+    return map;
+  }, [screens]);
+
+  const selectedScreen = selectedScreenId ? screenMap.get(selectedScreenId) : null;
+
+  const handleIterate = async () => {
+    if (!designId || !iterationPrompt.trim() || isIterating) return;
+
+    const userText = iterationPrompt;
+    setIterationPrompt('');
+    setChatHistory(prev => [...prev, { role: 'user', text: userText }]);
+    setIsIterating(true);
+
+    const contextPrompt = selectedScreen
+      ? `Focusing on screen: ${selectedScreen.screenName}. Request: ${userText}`
+      : userText;
+
+    try {
+      await api.iterateWireframe(designId, contextPrompt);
+      setChatHistory(prev => [...prev, { role: 'assistant', text: "Iteration started! I'm refining the designs based on your request. The screens will update automatically once the generation is complete." }]);
+      toast.success('Iteration started!');
+    } catch (error: any) {
+      setChatHistory(prev => [...prev, { role: 'assistant', text: `Sorry, I encountered an error: ${error.message}` }]);
+      toast.error(error.message || 'Failed to iterate');
+    } finally {
+      setIsIterating(false);
+    }
+  };
+
+  if (!designDocument) {
+    return <div className="rounded-xl border border-slate-800 bg-slate-950 p-6 text-sm text-slate-500">Generating screens...</div>;
+  }
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden bg-[#020617] text-slate-200">
+      {/* Top Header/Toolbar */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-slate-800 bg-[#020617]/50 px-4 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600/20 text-blue-400">
+            <Layers className="h-4 w-4" />
+          </div>
+          <span className="text-sm font-semibold tracking-tight text-slate-100">{designDocument.productName || 'Project'} Screens</span>
+          <div className="h-4 w-px bg-slate-800 mx-1" />
+          <div className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/50 px-2.5 py-1">
+            <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Workspace</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/50 p-1">
+            <button className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+              <MousePointer2 className="h-3.5 w-3.5" />
+            </button>
+            <button className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+              <Hand className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <button
+            onClick={() => setShowExportMenu(true)}
+            className="rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/20 transition-all"
+          >
+            Export
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden relative">
+        {/* Export Sidebar Menu */}
+        {showExportMenu && (
+          <div className="absolute right-0 top-0 bottom-0 z-50 w-80 translate-x-0 border-l border-slate-800 bg-[#020617] shadow-2xl transition-transform duration-300">
+            <div className="flex h-12 items-center justify-between border-b border-slate-800 px-5">
+              <h3 className="text-sm font-bold text-slate-100">Export</h3>
+              <button onClick={() => setShowExportMenu(false)} className="text-slate-500 hover:text-slate-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-6">
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-widest text-slate-500">Format</h4>
+              <div className="space-y-4">
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <input type="radio" name="export-format" defaultChecked className="h-4 w-4 border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500" />
+                  <span className="text-sm font-medium text-slate-200 group-hover:text-blue-400">Figma (Professional)</span>
+                </label>
+                <div className="ml-7 rounded-lg bg-blue-500/5 p-3 border border-blue-500/10">
+                  <p className="text-[10px] text-slate-400 leading-relaxed">
+                    Optimized for <b>code.to.design</b>. This will export high-fidelity HTML/CSS layers that Figma can import as editable designs.
+                  </p>
+                </div>
+                <label className="flex items-center gap-3 cursor-pointer group opacity-50">
+                  <input type="radio" name="export-format" disabled className="h-4 w-4 border-slate-700 bg-slate-900 text-blue-600" />
+                  <span className="text-sm font-medium text-slate-200">React Components</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer group opacity-50">
+                  <input type="radio" name="export-format" disabled className="h-4 w-4 border-slate-700 bg-slate-900 text-blue-600" />
+                  <span className="text-sm font-medium text-slate-200">SVG Package</span>
+                </label>
+              </div>
+
+              <button
+                onClick={() => {
+                  if (selectedScreen) {
+                    const html = buildScreenSrcDoc(selectedScreen);
+                    navigator.clipboard.writeText(html);
+                    toast.success('Screen HTML copied! You can now import this into Figma using code.to.design.');
+                  } else {
+                    toast.error('Please select a screen to export.');
+                  }
+                  setShowExportMenu(false);
+                }}
+                className="mt-8 w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white transition-all hover:bg-blue-500 active:scale-95"
+              >
+                Copy to Clipboard
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Left Sidebar - Refinement & Context */}
+        <aside className="relative flex w-80 shrink-0 flex-col border-r border-slate-800 bg-[#020617]/60 backdrop-blur-xl">
+          <div className="flex-1 overflow-y-auto p-5 scrollbar-hide">
+            {/* Assistant Chat Section */}
+            <div className="mb-8">
+              <div className="mb-4 flex items-center gap-2">
+                <div className="h-6 w-6 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                  <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+                </div>
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Assistant</h3>
+              </div>
+              <div className="space-y-4 mb-4">
+                {chatHistory.map((msg, i) => (
+                  <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+                    <div className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[11px] leading-relaxed shadow-sm ${msg.role === 'user'
+                      ? 'bg-blue-600 text-white rounded-br-none'
+                      : 'bg-slate-800/80 text-slate-200 border border-slate-700/50 rounded-bl-none'
+                      }`}>
+                      {msg.text}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Screen Navigator Section */}
+            <div className="mb-6">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Screens</h3>
+                <span className="text-[10px] font-medium text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded">{screens.length}</span>
+              </div>
+              <div className="space-y-1">
+                {screens.map(screen => (
+                  <button
+                    key={screen.routeId}
+                    onClick={() => setSelectedScreenId(screen.routeId)}
+                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-all ${selectedScreenId === screen.routeId
+                      ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                      : 'text-slate-500 hover:bg-slate-800/40 hover:text-slate-300 border border-transparent'
+                      }`}
+                  >
+                    <div className={`h-1.5 w-1.5 rounded-full transition-colors ${selectedScreenId === screen.routeId ? 'bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.6)]' : 'bg-slate-700 group-hover:bg-slate-500'}`} />
+                    <span className="truncate text-xs font-semibold">{screen.screenName}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Persistent Prompt Input Area */}
+          <div className="border-t border-slate-800 bg-[#020617]/80 p-5">
+            <div className="relative">
+              {selectedScreen && (
+                <div className="mb-3 flex items-center gap-2 rounded-lg bg-blue-500/10 border border-blue-500/20 p-2 animate-in fade-in slide-in-from-bottom-2">
+                  <div className="h-10 w-8 rounded border border-slate-700 bg-slate-900 overflow-hidden flex-shrink-0">
+                    <div className="w-full h-full bg-slate-800 opacity-50 flex items-center justify-center text-[8px] text-slate-500">UI</div>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[10px] font-bold text-blue-300 truncate">Targeting Screen</p>
+                    <p className="text-[9px] text-blue-400/70 truncate">{selectedScreen.screenName}</p>
+                  </div>
+                  <button onClick={() => setSelectedScreenId(null)} className="text-blue-400/50 hover:text-blue-400">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+              <textarea
+                value={iterationPrompt}
+                onChange={(e) => setIterationPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleIterate();
+                  }
+                }}
+                placeholder={selectedScreen ? `What should I change in ${selectedScreen.screenName}?` : "Add a dashboard, change theme..."}
+                className="w-full resize-none rounded-2xl border border-slate-700 bg-slate-900/50 p-4 pb-12 text-xs text-slate-200 placeholder:text-slate-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                rows={3}
+              />
+              <div className="absolute bottom-3 right-3 flex items-center gap-2">
+                <button
+                  onClick={handleIterate}
+                  disabled={!iterationPrompt.trim() || isIterating}
+                  className="rounded-xl bg-blue-600 p-2 text-white shadow-lg transition-all hover:bg-blue-500 disabled:opacity-30 disabled:hover:bg-blue-600 active:scale-95"
+                >
+                  {isIterating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <p className="mt-3 text-center text-[10px] text-slate-600 font-medium">Stitch AI can make mistakes. Please verify designs.</p>
+          </div>
+        </aside>
+
+        {/* Main Canvas Area */}
+        <main className="relative flex-1 bg-[#020617] overflow-hidden">
+          {/* Infinite Canvas Pattern */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(30,41,59,1)_1px,transparent_1px)] [background-size:32px_32px]" />
+
+          <div className="h-full overflow-auto">
+            <div
+              className="relative flex gap-12 p-24"
+              style={{ transformOrigin: 'top left', minWidth: 'max-content' }}
+            >
+              {screens.map((screen) => {
+                const isSelected = selectedScreenId === screen.routeId;
+                const dims = getFrameDimensions(screen.platform);
+                return (
+                  <div
+                    key={screen.routeId}
+                    id={`screen-${screen.routeId}`}
+                    className="flex flex-col items-center gap-4"
+                  >
+                    {/* Screen card */}
+                    <div
+                      onClick={(e) => { e.stopPropagation(); setSelectedScreenId(screen.routeId); }}
+                      className={`relative flex flex-col overflow-hidden rounded-[24px] border transition-all duration-300 cursor-pointer ${isSelected
+                        ? 'border-blue-500 bg-[#020617] ring-[8px] ring-blue-500/10 scale-[1.02] shadow-[0_45px_100px_-20px_rgba(30,58,138,0.6)]'
+                        : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:scale-[1.01]'
+                        }`}
+                      style={{
+                        width: `${dims.width * canvasZoom}px`,
+                      }}
+                    >
+                      {/* Screen Header */}
+                      <div className="flex items-center justify-between px-5 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold tracking-tight text-slate-400 group-hover:text-slate-200">{screen.screenName}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-100">
+                            <Code2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-100">
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Screen Content Iframe Container */}
+                      <div
+                        className="overflow-hidden bg-white"
+                        style={{ height: `${dims.height * canvasZoom}px` }}
+                      >
+                        <iframe
+                          srcDoc={buildScreenSrcDoc(screen)}
+                          title={screen.screenName}
+                          className="h-full w-full pointer-events-none transform origin-top-left"
+                          style={{
+                            width: `${dims.width}px`,
+                            height: `${dims.height}px`,
+                            transform: `scale(${canvasZoom})`
+                          }}
+                        />
+                      </div>
+
+                      {/* Tag at bottom for selected */}
+                      {isSelected && (
+                        <div className="absolute -bottom-0 left-1/2 -translate-x-1/2 translate-y-full pt-3">
+                          <div className="flex items-center gap-2 rounded-full bg-blue-500 px-3 py-1 text-[10px] font-bold text-white shadow-lg">
+                            {dims.width} × {dims.height}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-center opacity-0 transition-opacity group-hover:opacity-100">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{screen.routeId}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Canvas Controls - Floating Bottom */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+            <div className="flex items-center gap-2 rounded-[20px] border border-slate-700/50 bg-slate-900/80 p-1.5 shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center gap-1 border-r border-slate-800 pr-1.5">
+                <button className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+                  <MousePointer2 className="h-4 w-4" />
+                </button>
+                <button className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+                  <Hand className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3 px-3">
+                <button
+                  onClick={() => setCanvasZoom(z => Math.max(0.2, z - 0.1))}
+                  className="text-lg font-bold text-slate-500 transition-colors hover:text-slate-200"
+                >
+                  −
+                </button>
+                <span className="min-w-[40px] text-center text-xs font-bold text-slate-300">{Math.round(canvasZoom * 100)}%</span>
+                <button
+                  onClick={() => setCanvasZoom(z => Math.min(1.5, z + 0.1))}
+                  className="text-lg font-bold text-slate-500 transition-colors hover:text-slate-200"
+                >
+                  +
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1 border-l border-slate-800 pl-1.5">
+                <button className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+                  <Search className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setCanvasZoom(1.0)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function WireframePanel({ document: designDocument, designId }: { document: SystemDesignDocument | null; designId: string | null }) {
+  const [iterationPrompt, setIterationPrompt] = useState('');
+  const [isIterating, setIsIterating] = useState(false);
+
+  const handleIterate = async () => {
+    if (!designId || !iterationPrompt.trim() || isIterating) return;
+
+    setIsIterating(true);
+    const toastId = toast.loading('AI is refining your wireframes...');
+    try {
+      await api.iterateWireframe(designId, iterationPrompt);
+      toast.success('Iteration started! Your wireframes will be updated shortly.', { id: toastId });
+      setIterationPrompt('');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to iterate wireframes', { id: toastId });
+    } finally {
+      setIsIterating(false);
+    }
+  };
+
+  const screens = useMemo(() => {
+    const raw = designDocument?.wireframeScreens || [];
+    return raw.map((screen, index) => {
+      const name = screen.screenName || `Screen ${index + 1}`;
+      const routeId = slugifyRoute(screen.routeId || screen.screenName || `screen-${index + 1}`) || `screen-${index + 1}`;
+      return {
+        ...screen,
+        screenName: name,
+        routeId,
+        requirementCoverage: (screen.requirementCoverage || []).filter(Boolean),
         nextScreenIds: (screen.nextScreenIds || []).map((item) => slugifyRoute(item)).filter(Boolean),
       };
     });
@@ -779,23 +1037,26 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
         return;
       }
       setPlayerScreenId(nextId);
-      setPlayerHistory((prev) => (prev[prev.length - 1] === nextId ? prev : [...prev, nextId]));
+      setPlayerHistory((prev) => [...prev, nextId]);
     };
 
-    window.document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
     window.document.addEventListener('fullscreenchange', onFullscreenChange);
     window.addEventListener('message', onMessage);
+
     return () => {
-      window.document.removeEventListener('keydown', onKeyDown);
-      window.document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('fullscreenchange', onFullscreenChange);
       window.removeEventListener('message', onMessage);
     };
   }, [isPlaying, screenMap]);
 
+  const selectedScreenIndex = screens.findIndex((s) => s.routeId === selectedScreenId) + 1;
+  const playerScreenIndex = screens.findIndex((s) => s.routeId === playerScreenId) + 1;
+
   const selectedScreen = selectedScreenId ? screenMap.get(selectedScreenId) : null;
-  const selectedScreenIndex = selectedScreen ? screens.findIndex((screen) => screen.routeId === selectedScreen.routeId) + 1 : 0;
   const playerScreen = playerScreenId ? screenMap.get(playerScreenId) : null;
-  const playerScreenIndex = playerScreen ? screens.findIndex((screen) => screen.routeId === playerScreen.routeId) + 1 : 0;
+
   const selectedFrame = getFrameDimensions(selectedScreen?.platform);
   const playerFrame = getFrameDimensions(playerScreen?.platform);
 
@@ -891,8 +1152,8 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
                     type="button"
                     onClick={() => setSelectedScreenId(screen.routeId)}
                     className={`w-full rounded-lg border px-3 py-2 text-left transition ${isActive
-                        ? 'border-cyan-500/60 bg-cyan-500/20 text-cyan-100'
-                        : 'border-slate-700 bg-slate-900/60 text-slate-200 hover:border-slate-500'
+                      ? 'border-cyan-500/60 bg-cyan-500/20 text-cyan-100'
+                      : 'border-slate-700 bg-slate-900/60 text-slate-200 hover:border-slate-500'
                       }`}
                   >
                     <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
@@ -943,8 +1204,8 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
                       type="button"
                       onClick={() => setPreviewZoom(preset)}
                       className={`rounded border px-2 py-1 text-[11px] ${previewZoom === preset
-                          ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-100'
-                          : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                        ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-100'
+                        : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700'
                         }`}
                     >
                       {preset}%
@@ -1002,6 +1263,33 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
           </div>
 
           <aside className="max-h-[78vh] space-y-4 overflow-auto rounded-xl border border-slate-700 bg-slate-900/70 p-3">
+            {/* AI Refinement Section */}
+            <section className="rounded-lg border border-fuchsia-500/30 bg-fuchsia-500/5 p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fuchsia-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                AI Refinement
+              </div>
+              <div className="relative">
+                <textarea
+                  value={iterationPrompt}
+                  onChange={(e) => setIterationPrompt(e.target.value)}
+                  placeholder="Ask AI to change theme, add screens, or modify layout..."
+                  className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:border-fuchsia-500/50 focus:outline-none focus:ring-1 focus:ring-fuchsia-500/50"
+                  rows={3}
+                />
+                <button
+                  type="button"
+                  onClick={handleIterate}
+                  disabled={isIterating || !iterationPrompt.trim() || !designId}
+                  className="absolute bottom-2 right-2 rounded-md bg-fuchsia-600 p-1.5 text-white hover:bg-fuchsia-500 disabled:opacity-50"
+                >
+                  {isIterating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+              <p className="mt-2 text-[10px] text-slate-400">
+                Example: "Make all buttons blue", "Add a login screen", "Refine the dashboard layout"
+              </p>
+            </section>
             <section className="rounded-lg border border-slate-700 bg-slate-900/80 p-3">
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
                 <Layers className="h-3.5 w-3.5 text-cyan-300" />
@@ -1011,6 +1299,27 @@ function WireframePanel({ document: designDocument }: { document: SystemDesignDo
               <p className="mt-1 text-[11px] text-slate-400">{selectedScreen?.routeId || '-'}</p>
               <p className="mt-2 text-xs text-slate-300">{selectedScreen?.purpose || 'Purpose not provided.'}</p>
               <p className="mt-2 text-[11px] text-slate-400">{selectedScreen?.layoutDescription || 'Layout description not provided.'}</p>
+            </section>
+
+            <section className="rounded-lg border border-slate-700 bg-slate-900/80 p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                Requirement Coverage
+              </div>
+              {(selectedScreen?.requirementCoverage || []).length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {(selectedScreen?.requirementCoverage || []).map((requirement: string, index: number) => (
+                    <span
+                      key={`${requirement}-${index}`}
+                      className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-100"
+                    >
+                      {requirement}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">No explicit requirement mapping available for this screen yet.</p>
+              )}
             </section>
 
             <section className="rounded-lg border border-slate-700 bg-slate-900/80 p-3">
@@ -1194,7 +1503,9 @@ export function DocumentTabs({
         ? 'API Blueprint'
         : activeTab === 'wireframe'
           ? 'Wireframe Studio'
-          : 'Task Breakdown';
+          : activeTab === 'screens'
+            ? 'Screens'
+            : 'Task Breakdown';
 
   return (
     <section
@@ -1220,7 +1531,8 @@ export function DocumentTabs({
               <DesignPanel designId={designId} document={document} onDocumentSaved={onDocumentSaved} />
               <ApiPanel document={document} />
               <TaskBreakdownPanel document={document} />
-              <WireframePanel document={document} />
+              <WireframePanel document={document} designId={designId} />
+              <ScreensPanel document={document} designId={designId} />
             </div>
           ) : activeTab === 'sow' ? (
             <SowPanel document={document} />
@@ -1229,7 +1541,11 @@ export function DocumentTabs({
           ) : activeTab === 'api' ? (
             <ApiPanel document={document} />
           ) : activeTab === 'wireframe' ? (
-            <WireframePanel document={document} />
+            <WireframePanel document={document} designId={designId} />
+          ) : activeTab === 'screens' ? (
+            <div className="absolute inset-0 top-[4.5rem]">
+              <ScreensPanel document={document} designId={designId} />
+            </div>
           ) : (
             <TaskBreakdownPanel document={document} />
           )}

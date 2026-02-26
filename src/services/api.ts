@@ -206,6 +206,31 @@ export const api = {
     const rawDocument = await response.json();
     return normalizeDocument(rawDocument);
   },
+  
+  iterateWireframe: async (designId: string, prompt: string): Promise<DesignResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/design/${designId}/wireframe/iterate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ prompt }),
+    });
+
+    if (!response.ok) {
+      let message = 'Failed to request wireframe iteration';
+      try {
+        const body = await response.json();
+        if (body?.message) {
+          message = body.message as string;
+        }
+      } catch {
+        // Ignore parse failures
+      }
+      throw new Error(message);
+    }
+
+    return response.json();
+  },
 };
 
 const downloadBlob = (blob: Blob, filename: string): void => {
@@ -322,6 +347,9 @@ export const normalizeDocument = (raw: any): SystemDesignDocument => {
       uiComponents: Array.isArray(screen.uiComponents) ? screen.uiComponents : (Array.isArray(screen.ui_components) ? screen.ui_components : []),
       interactions: Array.isArray(screen.interactions) ? screen.interactions : [],
       apiBindings: Array.isArray(screen.apiBindings) ? screen.apiBindings : (Array.isArray(screen.api_bindings) ? screen.api_bindings : []),
+      requirementCoverage: Array.isArray(screen.requirementCoverage)
+        ? screen.requirementCoverage
+        : (Array.isArray(screen.requirement_coverage) ? screen.requirement_coverage : []),
       nextScreenIds: Array.isArray(screen.nextScreenIds)
         ? screen.nextScreenIds
         : (Array.isArray(screen.next_screen_ids) ? screen.next_screen_ids : []),

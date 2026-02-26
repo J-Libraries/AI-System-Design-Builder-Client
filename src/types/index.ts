@@ -89,7 +89,8 @@ export type DocumentTab =
   | 'design'
   | 'api'
   | 'taskBreakdown'
-  | 'wireframe';
+  | 'wireframe'
+  | 'screens';
 
 export interface WireframeScreen {
   screenName?: string;
@@ -100,6 +101,7 @@ export interface WireframeScreen {
   uiComponents?: string[];
   interactions?: string[];
   apiBindings?: string[];
+  requirementCoverage?: string[];
   nextScreenIds?: string[];
   screenHtml?: string;
 }

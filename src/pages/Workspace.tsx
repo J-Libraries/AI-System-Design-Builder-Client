@@ -386,6 +386,7 @@ export function Workspace() {
     { id: 'api', label: 'API Blueprint' },
     { id: 'taskBreakdown', label: 'Tasks' },
     { id: 'wireframe', label: 'Wireframes' },
+    { id: 'screens', label: 'Screens' },
   ];
   if (isConnecting) {
     return (
